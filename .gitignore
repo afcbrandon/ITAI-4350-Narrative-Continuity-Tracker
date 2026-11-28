@@ -1,0 +1,10 @@
+__pycache__/
+.envrc
+*.py[cod]
+.venv/
+.env/
+venv/
+.direnv/
+.chroma_*/
+models/
+.DS_Store
