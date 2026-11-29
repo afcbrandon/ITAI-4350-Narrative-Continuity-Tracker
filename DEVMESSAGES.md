@@ -31,3 +31,16 @@
 - Context Recall@5: <insert your measured Recall@5>% (Target: >= 85%)
 - Temporal Leakage Count: 0
 - Mean Query Latency: <insert your measured latency> ms
+
+## [v0.4.0] - Milestone 4: Fine-Tuning, Integration & Diagnostic CLI
+### Added
+- Added deterministic 80/20 split fine-tuning (`NarrativeNLIEngine.fine_tune`) in `src/nli_engine.py`, saving domain-adapted cross-encoder weights to `models/deberta-nli-narrative/`.
+- Implemented `NarrativeAuditorPipeline` (`src/pipeline.py`) orchestrating Ollama extraction, ChromaDB retrieval, NLI contradiction scoring, and per-scene latency telemetry.
+- Built quantitative holdout evaluation suite (`src/evaluate.py`) and Rich-formatted author CLI (`cli.py` with `audit`, `train`, and `evaluate` commands).
+- Added multi-chapter test manuscript (`data/sample_manuscript.md`) and comprehensive portfolio `README.md`.
+
+### Final Holdout Evaluation Metrics (Unseen 20% Split)
+- Contradiction F1-Score: <insert measured F1> (Target: >= 0.80)
+- Contradiction Precision: <insert measured Precision> (Target: >= 0.85)
+- Context Retrieval Recall@5: <insert measured Recall@5>% (Target: >= 85%)
+- Mean Verification Latency: <insert measured latency>s (Target: < 2.00s)
