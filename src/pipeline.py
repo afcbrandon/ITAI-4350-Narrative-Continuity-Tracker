@@ -83,14 +83,22 @@ class NarrativeAuditorPipeline:
                     ]
                     scores_list = self.nli_engine.score_pairs(pairs)
 
-                    for candidate, scores in zip(prior_states, scores_list):
-                        # Ignore normal cross-chapter travel between two location states
+                    for candidate, scores in zip(relevant_priors, scores_list):
+                        # For cross-chapter location facts, only flag conflicts against fatal/captivity states
                         if (
                             assertion.category.value == "location"
-                            and candidate["metadata"]["category"] == "location"
                             and candidate["metadata"]["chapter_index"] < chapter_idx
                         ):
-                            continue
+                            prior_text = candidate["assertion"].lower()
+                            is_incapacitated = (
+                                candidate["metadata"]["category"] == "allegiance"
+                                or any(
+                                    w in prior_text
+                                    for w in ("died", "dead", "killed", "slain", "deceased", "imprisoned")
+                                )
+                            )
+                            if not is_incapacitated:
+                                continue
 
                         if (
                             scores["contradiction"]
