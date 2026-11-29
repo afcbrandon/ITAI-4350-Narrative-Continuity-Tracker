@@ -1,6 +1,7 @@
 """ChromaDB persistent vector store with entity- and temporally-filtered dense retrieval."""
 
 import uuid
+from typing import Any
 
 import chromadb
 from chromadb.utils import embedding_functions
@@ -79,7 +80,7 @@ class NarrativeVectoreStore:
         current_chapter: int,
         current_scene: int = 1,
         top_k: int = 5,
-    ) -> list[dict[str, any]]:
+    ) -> list[dict[str, Any]]:
         """Retrieves top-k causally prior assertions for the target entity.
 
         Applies metadata filtering so only facts from earlier chapters—or earlier
