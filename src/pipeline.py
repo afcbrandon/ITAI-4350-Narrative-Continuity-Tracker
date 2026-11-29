@@ -48,8 +48,8 @@ class NarrativeAuditorPipeline:
                 # Stage 1: Atomic Proposition Extraction via local Ollama
                 assertions = self.extractor.extract_from_scene(
                     prose=scene_prose,
-                    chapter_idx=chapter_idx,
-                    scene_idx=scene_idx,
+                    chapter_index=chapter_idx,
+                    scene_index=scene_idx,
                 )
                 total_assertions += len(assertions)
 
@@ -63,6 +63,16 @@ class NarrativeAuditorPipeline:
                         top_k=self.top_k,
                     )
                     if not prior_states:
+                        continue
+
+                    # Keep semantically related prior factors OR prior irreversible state changes
+                    relevant_priors = [
+                        c
+                        for c in prior_states
+                        if c["similarity"] >= self.min_similarity
+                        or c["metadata"].get("is_state_change", False)
+                    ]
+                    if not relevant_priors:
                         continue
 
                     # Evaluate against all retrieved prior states for the entity,
@@ -86,6 +96,11 @@ class NarrativeAuditorPipeline:
                             scores["contradiction"]
                             >= self.nli_engine.contradiction_threshold
                         ):
+                            # Only flag as a state transition if the NEW scene introduces the change
+                            is_transition = assertion.is_state_change and not candidate[
+                                "metadata"
+                            ].get("is_state_change", False)
+
                             alerts.append(
                                 ContradictionAlert(
                                     entity_name=assertion.entity_name,
@@ -103,10 +118,10 @@ class NarrativeAuditorPipeline:
                                         scores["entailment"], 4
                                     ),
                                     neutral_probability=round(scores["neutral"], 4),
-                                    is_likely_state_transition=assertion.is_state_change,
+                                    is_likely_state_transition=is_transition,
                                     explanation=(
                                         "Explicit state transition flagged; confirm intentional plot event."
-                                        if assertion.is_state_change
+                                        if is_transition
                                         else "Direct factual conflict with prior established canon."
                                     ),
                                 )

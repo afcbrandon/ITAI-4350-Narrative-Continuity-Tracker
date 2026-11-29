@@ -26,8 +26,20 @@ class OllamaStateExtractor:
         self.model = model
         self.client = ollama.Client(host=host) if host else ollama.Client()
 
+    @staticmethod
+    def _ensure_complete_sentence(entity_name: str, assertion: str) -> str:
+        """Guarantees every assertion has an explicit subject and terminal punctuation."""
+        text = " ".join(assertion.strip().split())
+        if not text:
+            return text
+        if entity_name.lower() not in text.lower():
+            text = f"{entity_name} {text[0].lower() + text[1:]}"
+        if text[-1] not in ".!?":
+            text += "."
+        return text
+
     def extract_from_scene(
-        self, prose: str, chapter_idx: int, scene_idx: int
+        self, prose: str, chapter_index: int, scene_index: int
     ) -> list[AtomicAssertion]:
         """Extracts validated atomic assertions from a single scene.
 
@@ -44,8 +56,8 @@ class OllamaStateExtractor:
             return []
 
         user_prompt = (
-            f"Extract all atomic world-state assertions from Chapter {chapter_idx}, "
-            f"Scene {scene_idx}:\n\n{prose}"
+            f"Extract all atomic world-state assertions from Chapter {chapter_index}, "
+            f"Scene {scene_index}:\n\n{prose}"
         )
 
         response = self.client.chat(
@@ -64,9 +76,14 @@ class OllamaStateExtractor:
         raw_content = response["message"]["content"]
         try:
             parsed = SceneExtractionResult.model_validate_json(raw_content)
+            for item in parsed.assertions:
+                item.entity_name = " ".join(item.entity_name.strip().split())
+                item.assertion = self._ensure_complete_sentence(
+                    item.entity_name, item.assertion
+                )
             return parsed.assertions
         except ValidationError as exc:
             raise RuntimeError(
                 f"Ollama output failed Pydantic schema validation on "
-                f"Ch.{chapter_idx} Sc.{scene_idx}: {exc}"
+                f"Ch.{chapter_index} Sc.{scene_index}: {exc}"
             ) from exc
