@@ -4,6 +4,7 @@ chromadb>=0.5.0
 sentence-transformers>=3.0.0
 transformers>=4.41.0
 torch>=2.3.0
+datasets>=2.19.0
 scikit-learn>=1.5.0
 typer>=0.12.0
 rich>=13.7.0
