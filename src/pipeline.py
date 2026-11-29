@@ -1,6 +1,7 @@
 """End-to-end Narrative Consistency & World-State Verification pipeline."""
 
 import time
+from typing import Any
 
 from src.extractor import OllamaStateExtractor
 from src.nli_engine import NarrativeNLIEngine
@@ -27,7 +28,7 @@ class NarrativeAuditorPipeline:
         self,
         chapters: list[tuple[int, str]],
         reset_index: bool = True,
-    ) -> dict[str, any]:
+    ) -> dict[str, Any]:
         """Audits an ordered list of (chapter_number, chapter_text) tuples."""
         if reset_index:
             self.vector_store.reset()
@@ -71,6 +72,14 @@ class NarrativeAuditorPipeline:
                 scores_list = self.nli_engine.score_pairs(pairs)
 
                 for candidate, scores in zip(prior_states, scores_list):
+                    # Ignore normal cross-chapter travel between two location states
+                    if (
+                        assertion.category.value == "location"
+                        and candidate["metadata"]["category"] == "location"
+                        and candidate["metadata"]["chapter_index"] < chapter_idx
+                    ):
+                        continue
+
                     if (
                         scores["contradiction"]
                         >= self.nli_engine.contradiction_threshold

@@ -93,10 +93,16 @@ class NarrativeVectoreStore:
 
         norm_entity = self._normalize_entity(assertion.entity_name)
 
-        # Causal filter: same entity AND strictly earlier in narrative timeline
+        # Causal + Domain filter: same entity, earlier timeline, and matching category (or allegiance/life status)
         where_filter = {
             "$and": [
                 {"entity_name": {"$eq": norm_entity}},
+                {
+                    "$or": [
+                        {"category": {"$eq": assertion.category.value}},
+                        {"category": {"$eq": "allegiance"}},
+                    ]
+                },
                 {
                     "$or": [
                         {"chapter_index": {"$lt": int(current_chapter)}},
