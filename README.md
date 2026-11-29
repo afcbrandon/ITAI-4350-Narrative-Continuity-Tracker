@@ -46,3 +46,12 @@ flowchart TD
 
 ![Narrative Auditor CLI Demo](assets/benchmark-results.png)
 
+---
+
+## About the Developer
+
+**Brandon Davila** - Dallas College Student 
+
+* **Live Video Demo:** [Watch the Walkthrough](#) <- Insert Video Later
+* **Engineering Changelog:** [`DEVMESSAGES.md`](DEVMESSAGES.md)
+* **GitHub:** [@afcbrandon](https://github.com/afcbrandon)
