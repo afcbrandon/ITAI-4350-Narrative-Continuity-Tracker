@@ -1,38 +1,27 @@
-# ITAI-4350-Narrative-Continuity-Tracker
-
 # Narrative Consistency & World-State Auditor
 
-An offline, privacy-first narrative continuity verification pipeline for long-form fiction. Built to eliminate "lost-in-the-middle" context degradation when auditing sprawling manuscripts.
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)
+![Ollama](https://img.shields.io/badge/LLM-Ollama%20(llama3.1%3A8b)-000000?logo=ollama&logoColor=white)
+![ChromaDB](https://img.shields.io/badge/Vector%20DB-ChromaDB-FF6F00)
+![DeBERTa](https://img.shields.io/badge/NLI%20Model-DeBERTa--v3--base-FFD21E?logo=huggingface&logoColor=black)
+![Pydantic](https://img.shields.io/badge/Schema-Pydantic%20v2-E92063?logo=pydantic&logoColor=white)
 
-## Architecture
+An **offline, privacy-first narrative continuity verification pipeline** for long-form fiction. Built to eliminate "lost-in-the-middle" LLM degradation when auditing sprawling manuscripts-catching subtle character retcons, physical impossibilites, 
+and timeline contradictions before editorial review.
+
+---
+
+## Live CLI Demonstration
+
+Running `python cli.py audit data/sample_manuscript.md` extracts structured world-state assertions via local **Ollama (`llama3.1:8b`)**, retrieves causally prior entity states from **ChromaDB**, and flags contradictions with calibrated confidence scores via a fine-tuned **DeBERTa-v3 NLI Cross-Encoder**:
+
+![Narrative Auditor CLI Output](assets/audit-demo.png)
+
+---
+
+## System Architecture
 
 Naive whole-manuscript LLM prompting suffers from position-dependent attention degradation and high inference cost. Modeling continuity checking as Natural Language Inference paired with entity-filtered dense retrieval decouples memory from reasoning:
-
-```
-[Markdown Scene]
-       │
-       ▼
-┌──────────────────────────────────────────────┐
-│ Stage 1: Atomic World-State Extraction       │
-│ Local Ollama (llama3.1:8b) + Pydantic Schema │
-└──────────────────────┬───────────────────────┘
-                       │ AtomicAssertion + is_state_change
-                       ▼
-┌──────────────────────────────────────────────┐
-│ Stage 2: Entity & Causal Temporal Retrieval  │
-│ ChromaDB + BAAI/bge-small-en-v1.5            │
-│ Filter: entity == X AND chapter < current    │
-└──────────────────────┬───────────────────────┘
-                       │ Chronological Prior Canon
-                       ▼
-┌──────────────────────────────────────────────┐
-│ Stage 3: Contradiction Detection Engine      │
-│ Fine-Tuned DeBERTa-v3 NLI Cross-Encoder      │
-└──────────────────────┬───────────────────────┘
-                       │
-                       ▼
-          [Diagnostic Continuity Alert]
-```
 
 ## Key Features:
 - 100% Local & Offline Execution: Uses local Ollama (llama3.1:8b) with native JSON Schema enforcement so unpublished manuscripts never leave the author's machine.
