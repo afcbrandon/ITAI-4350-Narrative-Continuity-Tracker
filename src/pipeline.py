@@ -18,11 +18,13 @@ class NarrativeAuditorPipeline:
         vector_store: NarrativeVectoreStore,
         nli_engine: NarrativeNLIEngine,
         top_k: int = 5,
+        min_similarity: float = 0.55,
     ) -> None:
         self.extractor = extractor
         self.vector_store = vector_store
         self.nli_engine = nli_engine
         self.top_k = top_k
+        self.min_similarity = min_similarity
 
     def audit_manuscript(
         self,
@@ -63,48 +65,52 @@ class NarrativeAuditorPipeline:
                     if not prior_states:
                         continue
 
-                # Evaluate against all retrieved prior states for the entity,
-                # prioritizing the highest-confidence contradiction
-                pairs = [
-                    (candidate["assertion"], assertion.assertion)
-                    for candidate in prior_states
-                ]
-                scores_list = self.nli_engine.score_pairs(pairs)
+                    # Evaluate against all retrieved prior states for the entity,
+                    # prioritizing the highest-confidence contradiction
+                    pairs = [
+                        (candidate["assertion"], assertion.assertion)
+                        for candidate in prior_states
+                    ]
+                    scores_list = self.nli_engine.score_pairs(pairs)
 
-                for candidate, scores in zip(prior_states, scores_list):
-                    # Ignore normal cross-chapter travel between two location states
-                    if (
-                        assertion.category.value == "location"
-                        and candidate["metadata"]["category"] == "location"
-                        and candidate["metadata"]["chapter_index"] < chapter_idx
-                    ):
-                        continue
+                    for candidate, scores in zip(prior_states, scores_list):
+                        # Ignore normal cross-chapter travel between two location states
+                        if (
+                            assertion.category.value == "location"
+                            and candidate["metadata"]["category"] == "location"
+                            and candidate["metadata"]["chapter_index"] < chapter_idx
+                        ):
+                            continue
 
-                    if (
-                        scores["contradiction"]
-                        >= self.nli_engine.contradiction_threshold
-                    ):
-                        alerts.append(
-                            ContradictionAlert(
-                                entity_name=assertion.entity_name,
-                                category=assertion.category,
-                                new_assertion=assertion.assertion,
-                                new_chapter=chapter_idx,
-                                prior_assertion=candidate["assertion"],
-                                prior_chapter=candidate["metadata"]["chapter_index"],
-                                contradiction_probability=round(
-                                    scores["contradiction"], 4
-                                ),
-                                entailment_probability=round(scores["entailment"], 4),
-                                neutral_probability=round(scores["neutral"], 4),
-                                is_likely_state_transition=assertion.is_state_change,
-                                explanation=(
-                                    "Explicit state transition flagged; confirm intentional plot event."
-                                    if assertion.is_state_change
-                                    else "Direct factual conflict with prior established canon."
-                                ),
+                        if (
+                            scores["contradiction"]
+                            >= self.nli_engine.contradiction_threshold
+                        ):
+                            alerts.append(
+                                ContradictionAlert(
+                                    entity_name=assertion.entity_name,
+                                    category=assertion.category,
+                                    new_assertion=assertion.assertion,
+                                    new_chapter=chapter_idx,
+                                    prior_assertion=candidate["assertion"],
+                                    prior_chapter=candidate["metadata"][
+                                        "chapter_index"
+                                    ],
+                                    contradiction_probability=round(
+                                        scores["contradiction"], 4
+                                    ),
+                                    entailment_probability=round(
+                                        scores["entailment"], 4
+                                    ),
+                                    neutral_probability=round(scores["neutral"], 4),
+                                    is_likely_state_transition=assertion.is_state_change,
+                                    explanation=(
+                                        "Explicit state transition flagged; confirm intentional plot event."
+                                        if assertion.is_state_change
+                                        else "Direct factual conflict with prior established canon."
+                                    ),
+                                )
                             )
-                        )
 
                 verification_latencies_s.append(time.perf_counter() - t_verify_start)
 
