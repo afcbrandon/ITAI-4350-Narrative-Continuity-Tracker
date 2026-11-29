@@ -6,8 +6,7 @@
 ![DeBERTa](https://img.shields.io/badge/NLI%20Model-DeBERTa--v3--base-FFD21E?logo=huggingface&logoColor=black)
 ![Pydantic](https://img.shields.io/badge/Schema-Pydantic%20v2-E92063?logo=pydantic&logoColor=white)
 
-An **offline, privacy-first narrative continuity verification pipeline** for long-form fiction. Built to eliminate "lost-in-the-middle" LLM degradation when auditing sprawling manuscripts-catching subtle character retcons, physical impossibilites, 
-and timeline contradictions before editorial review.
+An **offline, privacy-first narrative continuity verification pipeline** for long-form fiction. Built to eliminate "lost-in-the-middle" LLM degradation when auditing sprawling manuscripts-catching subtle character retcons, physical impossibilities, and timeline contradictions before editorial review.
 
 ---
 
@@ -22,6 +21,14 @@ Running `python cli.py audit data/sample_manuscript.md` extracts structured worl
 ## System Architecture
 
 Naive whole-manuscript LLM prompting suffers from position-dependent attention degradation and high inference cost. Modeling continuity checking as Natural Language Inference paired with entity-filtered dense retrieval decouples memory from reasoning:
+
+```mermaid
+flowchart TD
+    A[" Markdown Scene"] --> B["<b>Stage 1: Atomic World-State Extraction</b><br/>Local Ollama (llama3.1:8b) + Pydantic v2 Schema"]
+    B -- "AtomicAssertion + is_state_change" --> C["<b>Stage 2: Entity & Causal Temporal Retrieval</b><br/>ChromaDB + BAAI/bge-small-en-v1.5<br/><i>Filter: entity == X AND chapter &lt; current</i>"]
+    C -- "Chronological Prior Canon" --> D["<b>Stage 3: Contradiction Detection Engine</b><br/>Fine-Tuned DeBERTa-v3 NLI Cross-Encoder"]
+    D --> E[" Diagnostic Continuity Alert"]
+```
 
 ## Key Features:
 - 100% Local & Offline Execution: Uses local Ollama (llama3.1:8b) with native JSON Schema enforcement so unpublished manuscripts never leave the author's machine.
