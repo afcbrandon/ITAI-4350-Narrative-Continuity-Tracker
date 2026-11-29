@@ -32,15 +32,15 @@ flowchart TD
 
 ## Key Features:
 - 100% Local & Offline Execution: Uses local Ollama (llama3.1:8b) with native JSON Schema enforcement so unpublished manuscripts never leave the author's machine.
-- Temporal & Entity Isolation: Queries ChromaDB using canonical entity alias resolution and strict causal timeline filters (chapter_index < current_chapter), preventing cross-character noise and future-chapter leakage.
-- State-Transition Awareness: Distinguishes intentional plot progression (is_state_change=True, such as a character losing a hand in battle) from accidental continuity errors (such as eye-color retcons or wielding a two-handed bow after an amputation).
+- Temporal & Entity Isolation: Queries ChromaDB using canonical entity alias resolution and strict causal timeline filters (`chapter_index < current_chapter`), preventing cross-character noise and future-chapter leakage.
+- State-Transition Awareness: Distinguishes intentional plot progression (`is_state_change=True`, such as a character losing a hand in battle) from accidental continuity errors (such as eye-color retcons or wielding a two-handed bow after an amputation).
 - Sub-Second Verification Latency: Evaluates retrieved canon pairs in ~0.06s-0.17s per scene using a fine-tuned deberta-v3-base cross-encoder.
 
 ## Quickstart:
-1. Environment & Local Model Setup: Create a virtual environment with python -m venv .venv, activate it, install packages via pip install -r requirements.txt, and pull the local model using ollama pull llama3.1:8b.
-2. Fine-Tune the Narrative NLI Cross-Encoder: Run python cli.py train --epochs 4 to train cross-encoder/nli-deberta-v3-base on the 80% training split and save weights to ./models/deberta-nli-narrative.
-3. Run Quantitative Evaluation (20% Unseen Holdout): Run python cli.py evaluate to validate F1, Precision, Recall@5, and verification latency.
-4. Audit a Manuscript: Run python cli.py audit data/sample_manuscript.md to inspect continuity alerts and per-scene telemetry.
+1. Environment & Local Model Setup: Create a virtual environment with `python -m venv .venv`, activate it, install packages via `pip install -r requirements.txt`, and pull the local model using `ollama pull llama3.1:8b`.
+2. Fine-Tune the Narrative NLI Cross-Encoder: Run python `cli.py train --epochs 4` to train cross-encoder/nli-deberta-v3-base on the 80% training split and save weights to ./models/deberta-nli-narrative.
+3. Run Quantitative Evaluation (20% Unseen Holdout): Run `python cli.py evaluate` to validate F1, Precision, Recall@5, and verification latency.
+4. Audit a Manuscript: Run `python cli.py audit data/sample_manuscript.md` to inspect continuity alerts and per-scene telemetry.
 
 ## Quantitative Benchmark Results:
 
