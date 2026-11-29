@@ -1,5 +1,12 @@
 """Standalone CLI for auditing fiction manuscripts and running NLI benchmarks."""
 
+import os
+import warnings
+
+os.environ["HF_HUB_DISABLE_PROGRESS_BARS"] = "1"
+os.environ["TRANSFORMERS_VERBOSITY"] = "error"
+warnings.filterwarnings("ignore")
+
 import re
 from pathlib import Path
 
