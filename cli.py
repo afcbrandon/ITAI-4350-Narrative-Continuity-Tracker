@@ -79,7 +79,7 @@ def audit(
     )
 
     with console.status("[bold green]Extracting world-states & verifying canon..."):
-        report = pipeline.audit_manuscript(manuscript)
+        report = pipeline.audit_manuscript(chapters)
 
     if not report["alerts"]:
         console.print("[bold green]No continuity contradictions detected![/bold green]")
