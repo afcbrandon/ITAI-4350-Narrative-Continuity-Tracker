@@ -9,22 +9,22 @@ SEED_TEMPLATES = [
     (
         "Ser Garrick Dayne",
         "physical_trait",
-        "Ser Garrick has striking violet eyes inherited from his mother.",
-        "Ser Garrick narrowed his dark brown eyes at the map.",
+        "Ser Garrick Dayne has striking violet eyes inherited from his mother.",
+        "Ser Garrick Dayne narrowed his dark brown eyes at the map.",
         "contradiction",
     ),
     (
         "Ser Garrick Dayne",
         "physical_trait",
-        "Ser Garrick has striking violet eyes inherited from his mother.",
+        "Ser Garrick Dayne has striking violet eyes inherited from his mother.",
         "The firelight reflected off Ser Garrick's pale violet irises.",
         "entailment",
     ),
     (
         "Ser Garrick Dayne",
         "physical_trait",
-        "Ser Garrick has striking violet eyes inherited from his mother.",
-        "Ser Garrick fastened his wool cloak against the northern wind.",
+        "Ser Garrick Dayne has striking violet eyes inherited from his mother.",
+        "Ser Garrick Dayne fastened his wool cloak against the northern wind.",
         "neutral",
     ),
     # 2. Severed Limbs & Combat Injuries
@@ -58,14 +58,14 @@ SEED_TEMPLATES = [
         "contradiction",
     ),
     (
-        "Lady Lyra",
+        "Lady Lyria",
         "inventory_item",
         "Lady Lyria's silver dagger was melted down in the siege of Oakhaven.",
         "Lady Lyria reached for her empty scabbard, remembering the melted blade.",
         "entailment",
     ),
     (
-        "Lady Lyra",
+        "Lady Lyria",
         "inventory_item",
         "Lady Lyria's silver dagger was melted down in the siege of Oakhaven.",
         "Lady Lyria studied the treaty signed by the council.",
@@ -104,7 +104,7 @@ SEED_TEMPLATES = [
     (
         "Master Orin",
         "allegiance",
-        "Maester Orin died of fever during the winter famine.",
+        "Master Orin died of fever during the winter famine.",
         "The acolytes laid a wreath upon Master Orin's tomb.",
         "entailment",
     ),
