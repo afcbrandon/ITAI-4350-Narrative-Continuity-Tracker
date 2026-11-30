@@ -52,6 +52,6 @@ flowchart TD
 
 **Brandon Davila** - Dallas College Student 
 
-* **Live Video Demo:** [Watch the Walkthrough](#) <- Insert Video Later
+* **Live Video Demo:** [Watch the Walkthrough](https://youtu.be/p-7JFA0LcSw)
 * **Engineering Changelog:** [`DEVMESSAGES.md`](DEVMESSAGES.md)
 * **GitHub:** [@afcbrandon](https://github.com/afcbrandon)
